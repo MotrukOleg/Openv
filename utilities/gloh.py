@@ -10,11 +10,12 @@
 """
 from dataclasses import dataclass
 
+import cv2
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import Circle
 
-from .computerVision import gaussian_blur, image_gradients, apply_affine
+from computerVision import gaussian_blur, image_gradients, apply_affine, resize
 
 
 GLOH_RADII = (6, 11, 15)
@@ -122,7 +123,16 @@ def _localize_extremum(D, l, y, x, n_intervals, contrast_threshold, edge_thresho
 
 
 def detect_dog_keypoints(img, n_intervals=3, sigma0=1.6, contrast_threshold=0.03,
-                         edge_threshold=10.0, border=5, n_octaves=None):
+                         edge_threshold=10.0, border=5, n_octaves=None, upsample=False):
+    """upsample=True подвоює вхідне зображення перед побудовою пірамиди (як у SIFT):
+    дає додаткову "октаву -1", тому дрібніші деталі теж породжують ключові точки.
+    Координати x, y, sigma повертаються у системі ВИХІДНОГО (неподвоєного) зображення."""
+    if upsample:
+        img = np.asarray(img, dtype=np.float64)
+        img = resize(img, None, fx=2, fy=2)
+        img = np.clip(img, 0, 255).astype(np.uint8)
+    coord_scale = 0.5 if upsample else 1.0
+
     gaussians, _ = build_gaussian_pyramid(img, n_octaves=n_octaves,
                                           n_intervals=n_intervals, sigma0=sigma0)
     dogs = build_dog_pyramid(gaussians)
@@ -159,7 +169,8 @@ def detect_dog_keypoints(img, n_intervals=3, sigma0=1.6, contrast_threshold=0.03
                 continue
             xo, yo, lo, value = res
             sigma_oct = sigma0 * 2.0 ** (lo / n_intervals)
-            keypoints.append(KeyPoint(x=xo * 2 ** o, y=yo * 2 ** o, sigma=sigma_oct * 2 ** o,
+            keypoints.append(KeyPoint(x=xo * 2 ** o * coord_scale, y=yo * 2 ** o * coord_scale,
+                                      sigma=sigma_oct * 2 ** o * coord_scale,
                                       octave=o, layer=lo, xo=xo, yo=yo,
                                       sigma_oct=sigma_oct, response=abs(value)))
 
@@ -324,11 +335,11 @@ def compute_gloh(keypoints, grads, radius_factor=8.0, **kwargs):
 
 def gloh_detect_and_compute(img, pca=None, max_keypoints=None, radius_factor=8.0,
                             contrast_threshold=0.03, edge_threshold=10.0, n_intervals=3,
-                            sigma0=1.6, rotation_invariant=True):
+                            sigma0=1.6, rotation_invariant=True, upsample=False):
     """Повний конвеєр: детекція DoG -> орієнтації -> GLOH (-> PCA, якщо задано)."""
     keypoints, gaussians = detect_dog_keypoints(img, n_intervals=n_intervals, sigma0=sigma0,
                                                 contrast_threshold=contrast_threshold,
-                                                edge_threshold=edge_threshold)
+                                                edge_threshold=edge_threshold, upsample=upsample)
     if max_keypoints is not None and len(keypoints) > max_keypoints:
         keypoints = sorted(keypoints, key=lambda k: -k.response)[:max_keypoints]
 

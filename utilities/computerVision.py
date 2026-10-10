@@ -590,3 +590,40 @@ def zero_crossing(resp, ratio=0.15):
         b = np.roll(np.roll(r, -di, axis=0), -dj, axis=1)
         out[(a * b < 0) & (np.abs(a - b) > t)] = 255
     return out
+
+def resize(img, dsize=None, fx=None, fy=None):
+    h, w = img.shape[:2]
+
+    if dsize is not None:
+        new_w, new_h = dsize
+        sx, sy = w / new_w, h / new_h
+    else:
+        if fx is None or fy is None:
+            raise ValueError("pass dsize or both fx and fy")
+        new_w = int(round(w * fx))
+        new_h = int(round(h * fy))
+        sx, sy = 1.0 / fx, 1.0 / fy
+
+    return resize_bilinear(img, new_w, new_h, sx, sy)
+
+def resize_bilinear(img, new_w, new_h):
+    h, w = img.shape[:2]
+    img = img.astype(np.float32)
+
+    x = (np.arange(new_w) + 0.5) * (w / new_w) - 0.5
+    y = (np.arange(new_h) + 0.5) * (h / new_h) - 0.5
+    x = np.clip(x, 0, w - 1)
+    y = np.clip(y, 0, h - 1)
+
+    x0 = np.floor(x).astype(int); x1 = np.minimum(x0 + 1, w - 1)
+    y0 = np.floor(y).astype(int); y1 = np.minimum(y0 + 1, h - 1)
+    wx = (x - x0)[None, :]
+    wy = (y - y0)[:, None]
+    if img.ndim == 3:
+        wx, wy = wx[..., None], wy[..., None]
+
+    top    = img[y0][:, x0] * (1 - wx) + img[y0][:, x1] * wx
+    bottom = img[y1][:, x0] * (1 - wx) + img[y1][:, x1] * wx
+    out = top * (1 - wy) + bottom * wy
+    return np.clip(np.round(out), 0, 255).astype(np.uint8)
+

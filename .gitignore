@@ -1,4 +1,4 @@
 .idea/
-
+utilities/__pycache__/
 /.quarto/
 **/*.quarto_ipynb
