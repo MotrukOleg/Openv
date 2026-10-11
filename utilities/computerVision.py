@@ -606,12 +606,12 @@ def resize(img, dsize=None, fx=None, fy=None):
 
     return resize_bilinear(img, new_w, new_h, sx, sy)
 
-def resize_bilinear(img, new_w, new_h):
+def resize_bilinear(img, new_w, new_h,sx = None,sy = None):
     h, w = img.shape[:2]
     img = img.astype(np.float32)
 
-    x = (np.arange(new_w) + 0.5) * (w / new_w) - 0.5
-    y = (np.arange(new_h) + 0.5) * (h / new_h) - 0.5
+    x = (np.arange(new_w) + 0.5) * (w / new_w if sx is None else sx) - 0.5
+    x = (np.arange(new_h) + 0.5) * (h / new_h if sy is None else sy) - 0.5
     x = np.clip(x, 0, w - 1)
     y = np.clip(y, 0, h - 1)
 
