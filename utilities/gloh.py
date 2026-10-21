@@ -1,13 +1,3 @@
-"""GLOH (Gradient Location and Orientation Histogram), Mikolajczyk & Schmid, 2005.
-
-Конвеєр:
-  1. Масштабний простір Гаусса та різниці гаусіан (DoG) -> ключові точки.
-  2. Домінантна орієнтація кожної точки (гістограма з 36 бінів).
-  3. Дескриптор GLOH: лог-полярна сітка (3 кільця, 8 секторів у двох зовнішніх,
-     центр не ділиться -> 17 просторових бінів) x 16 бінів орієнтації = 272 виміри.
-  4. PCA: зменшення 272 -> 128 вимірів.
-  5. Зіставлення дескрипторів (найближчий сусід + ratio-test Лоу).
-"""
 from dataclasses import dataclass
 
 import cv2
@@ -15,7 +5,10 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import Circle
 
-from computerVision import gaussian_blur, image_gradients, apply_affine, resize
+try:
+    from .computerVision import gaussian_blur, image_gradients, apply_affine, resize
+except ImportError:
+    from computerVision import gaussian_blur, image_gradients, apply_affine, resize
 
 
 GLOH_RADII = (6, 11, 15)
@@ -25,21 +18,16 @@ GLOH_ORI_BINS = 16
 
 @dataclass
 class KeyPoint:
-    x: float            # координати у вихідному зображенні
+    x: float
     y: float
-    sigma: float        # масштаб у вихідному зображенні
+    sigma: float
     octave: int
-    layer: float        # (дробовий) шар всередині октави
-    xo: float           # координати в зображенні октави
+    layer: float
+    xo: float
     yo: float
-    sigma_oct: float    # масштаб в пікселях октави
+    sigma_oct: float
     response: float
-    angle: float = 0.0  # домінантна орієнтація, радіани
-
-
-# ---------------------------------------------------------------------------
-# 1. Масштабний простір та детектор DoG
-# ---------------------------------------------------------------------------
+    angle: float = 0.0
 
 def to_unit_float(img):
     a = np.asarray(img, dtype=np.float64)
@@ -112,7 +100,6 @@ def _localize_extremum(D, l, y, x, n_intervals, contrast_threshold, edge_thresho
     if abs(value) * n_intervals < contrast_threshold:
         return None
 
-    # Відкидання відгуків на ребрах: tr(H)^2 / det(H) < (r + 1)^2 / r
     tr = dxx + dyy
     det = dxx * dyy - dxy ** 2
     r = edge_threshold
@@ -123,18 +110,15 @@ def _localize_extremum(D, l, y, x, n_intervals, contrast_threshold, edge_thresho
 
 
 def detect_dog_keypoints(img, n_intervals=3, sigma0=1.6, contrast_threshold=0.03,
-                         edge_threshold=10.0, border=5, n_octaves=None, upsample=False):
-    """upsample=True подвоює вхідне зображення перед побудовою пірамиди (як у SIFT):
-    дає додаткову "октаву -1", тому дрібніші деталі теж породжують ключові точки.
-    Координати x, y, sigma повертаються у системі ВИХІДНОГО (неподвоєного) зображення."""
+                         edge_threshold=10.0, border=5, n_octaves=None, upsample=True):
     if upsample:
         img = np.asarray(img, dtype=np.float64)
         img = resize(img, None, fx=2, fy=2)
         img = np.clip(img, 0, 255).astype(np.uint8)
     coord_scale = 0.5 if upsample else 1.0
 
-    gaussians, _ = build_gaussian_pyramid(img, n_octaves=n_octaves,
-                                          n_intervals=n_intervals, sigma0=sigma0)
+    gaussians, _ = build_gaussian_pyramid(img, n_octaves=n_octaves, n_intervals=n_intervals,
+                                          sigma0=sigma0, assumed_blur=0.5 / coord_scale)
     dogs = build_dog_pyramid(gaussians)
     pre_threshold = 0.5 * contrast_threshold / n_intervals
 
@@ -177,12 +161,7 @@ def detect_dog_keypoints(img, n_intervals=3, sigma0=1.6, contrast_threshold=0.03
     return keypoints, gaussians
 
 
-# ---------------------------------------------------------------------------
-# 2. Орієнтація ключових точок
-# ---------------------------------------------------------------------------
-
 class GradientCache:
-    """Градієнти (модуль, напрям) для кожного шару пірамиди, рахуються один раз."""
 
     def __init__(self, gaussians):
         self.gaussians = gaussians
@@ -217,7 +196,6 @@ def orientation_histogram(mag, ori, xc, yc, sigma_oct, n_bins=36):
 
 
 def assign_orientations(keypoints, grads, n_bins=36, peak_ratio=0.8):
-    """Для кожного піку гістограми >= peak_ratio * max створюється окрема точка."""
     oriented = []
     for kp in keypoints:
         mag, ori = grads.get(kp.octave, kp.layer)
@@ -232,18 +210,11 @@ def assign_orientations(keypoints, grads, n_bins=36, peak_ratio=0.8):
             oriented.append(KeyPoint(**{**kp.__dict__, "angle": angle}))
     return oriented
 
-
-# ---------------------------------------------------------------------------
-# 3. Дескриптор GLOH
-# ---------------------------------------------------------------------------
-
 def gloh_size(n_sectors=GLOH_SECTORS, n_rings=len(GLOH_RADII), n_ori_bins=GLOH_ORI_BINS):
     return (1 + (n_rings - 1) * n_sectors) * n_ori_bins
 
 
 def gloh_location_bins(xr, yr, radii=GLOH_RADII, n_sectors=GLOH_SECTORS):
-    """Номер лог-полярного просторового біна для точок (xr, yr) у нормованих
-    координатах (зовнішній радіус = 1). Повертає -1 для точок поза сіткою."""
     rho = np.hypot(xr, yr)
     edges = np.asarray(radii, dtype=np.float64) / radii[-1]
     ring = np.searchsorted(edges, rho, side="right")
@@ -254,17 +225,12 @@ def gloh_location_bins(xr, yr, radii=GLOH_RADII, n_sectors=GLOH_SECTORS):
 
 def gloh_descriptor(mag, ori, xc, yc, radius, angle=0.0, radii=GLOH_RADII,
                     n_sectors=GLOH_SECTORS, n_ori_bins=GLOH_ORI_BINS, clip=0.2):
-    """Дескриптор GLOH для однієї точки.
 
-    mag, ori -- модуль та напрям градієнта; (xc, yc) -- центр; radius -- зовнішній
-    радіус сітки в пікселях; angle -- орієнтація точки (для інваріантності до повороту).
-    """
     n_rings = len(radii)
     n_loc = 1 + (n_rings - 1) * n_sectors
     X, Y = _window(mag.shape, xc, yc, int(np.ceil(radius)))
     dx, dy = (X - xc).ravel(), (Y - yc).ravel()
 
-    # Поворот координат у систему точки та нормування на радіус
     ca, sa = np.cos(angle), np.sin(angle)
     xr = (ca * dx + sa * dy) / radius
     yr = (-sa * dx + ca * dy) / radius
@@ -279,14 +245,12 @@ def gloh_descriptor(mag, ori, xc, yc, radius, angle=0.0, radii=GLOH_RADII,
     edges = np.asarray(radii, dtype=np.float64) / radii[-1]
     ring = np.searchsorted(edges, rho, side="right")
 
-    # Лінійна інтерполяція між сусідніми бінами орієнтації
     ob = theta / (2 * np.pi) * n_ori_bins - 0.5
     o0 = np.floor(ob).astype(int)
     fo = ob - o0
     o0 %= n_ori_bins
     o1 = (o0 + 1) % n_ori_bins
 
-    # Лінійна інтерполяція між сусідніми кутовими секторами
     phi = np.arctan2(yr, xr) % (2 * np.pi)
     sb = phi / (2 * np.pi) * n_sectors - 0.5
     s0 = np.floor(sb).astype(int)
@@ -322,7 +286,6 @@ def normalize_descriptor(v, clip=0.2):
 
 
 def compute_gloh(keypoints, grads, radius_factor=8.0, **kwargs):
-    """Дескриптори GLOH для всіх точок. Радіус сітки = radius_factor * sigma."""
     desc = np.zeros((len(keypoints), gloh_size(kwargs.get("n_sectors", GLOH_SECTORS),
                                                len(kwargs.get("radii", GLOH_RADII)),
                                                kwargs.get("n_ori_bins", GLOH_ORI_BINS))))
@@ -335,7 +298,7 @@ def compute_gloh(keypoints, grads, radius_factor=8.0, **kwargs):
 
 def gloh_detect_and_compute(img, pca=None, max_keypoints=None, radius_factor=8.0,
                             contrast_threshold=0.03, edge_threshold=10.0, n_intervals=3,
-                            sigma0=1.6, rotation_invariant=True, upsample=False):
+                            sigma0=1.6, rotation_invariant=True, upsample=True):
     """Повний конвеєр: детекція DoG -> орієнтації -> GLOH (-> PCA, якщо задано)."""
     keypoints, gaussians = detect_dog_keypoints(img, n_intervals=n_intervals, sigma0=sigma0,
                                                 contrast_threshold=contrast_threshold,
@@ -353,9 +316,6 @@ def gloh_detect_and_compute(img, pca=None, max_keypoints=None, radius_factor=8.0
     return keypoints, desc
 
 
-# ---------------------------------------------------------------------------
-# 4. PCA (272 -> 128)
-# ---------------------------------------------------------------------------
 
 def fit_pca(descriptors, n_components=128):
     X = np.asarray(descriptors, dtype=np.float64)
@@ -380,9 +340,6 @@ def pca_transform(descriptors, pca, normalize=True):
     return Y
 
 
-# ---------------------------------------------------------------------------
-# 5. Зіставлення та оцінка
-# ---------------------------------------------------------------------------
 
 def pairwise_distances(a, b):
     a = np.asarray(a, dtype=np.float64)
@@ -392,7 +349,6 @@ def pairwise_distances(a, b):
 
 
 def match_descriptors(d1, d2, ratio=0.8, cross_check=True):
-    """Повертає масив пар (i, j) та відстаней. Ratio-test Лоу + перехресна перевірка."""
     if len(d1) == 0 or len(d2) < 2:
         return np.zeros((0, 2), dtype=int), np.zeros(0)
 
@@ -410,13 +366,11 @@ def match_descriptors(d1, d2, ratio=0.8, cross_check=True):
 
 
 def keypoints_xy(keypoints):
-    """Координати точок; підтримує як KeyPoint з цього модуля, так і cv2.KeyPoint."""
     return np.array([k.pt if hasattr(k, "pt") else (k.x, k.y) for k in keypoints],
                     dtype=np.float64).reshape(-1, 2)
 
 
 def match_correctness(kp1, kp2, pairs, M, tol=3.0):
-    """Відмічає правильні збіги за відомим афінним перетворенням M (2x3)."""
     if len(pairs) == 0:
         return np.zeros(0, dtype=bool)
     p1 = apply_affine(keypoints_xy(kp1)[pairs[:, 0]], M)
@@ -424,9 +378,6 @@ def match_correctness(kp1, kp2, pairs, M, tol=3.0):
     return np.linalg.norm(p1 - p2, axis=1) < tol
 
 
-# ---------------------------------------------------------------------------
-# 6. Візуалізація
-# ---------------------------------------------------------------------------
 
 def draw_keypoints(ax, img, keypoints, color="lime", radius_factor=1.0, max_points=None):
     ax.imshow(img, cmap="gray", vmin=0, vmax=255)
