@@ -1,0 +1,134 @@
+[32mActivated conda/uv virtual environment at [36m/venv/main[0m
+2026-11-09 20:24:23  attempt 1 started
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+2026-11-09 20:24:24  runner error: ValueError: 0 is not in list
+2026-11-09 20:24:24  attempt 2 started
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+2026-11-09 20:24:25  runner error: ValueError: 0 is not in list
+2026-11-09 20:24:25  attempt 3 started
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+2026-11-09 20:24:26  runner error: ValueError: 0 is not in list
+2026-11-09 20:24:26  giving up
+2026-11-09 20:24:26  прогін завершено з кодом 1, чекаю на pull до 60 хв
+[32mActivated conda/uv virtual environment at [36m/venv/main[0m
+2026-11-09 20:26:09  attempt 1 started
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+2026-11-09 20:26:10  cell 1/16 started
+2026-11-09 20:26:15  cell 1/16 done in 0.1 min, status ok
+2026-11-09 20:26:15  cell 2/16 started
+2026-11-09 20:26:15  cell 2/16 done in 0.0 min, status ok
+2026-11-09 20:26:15  cell 3/16 started
+2026-11-09 20:26:18  cell 3/16 done in 0.0 min, status ok
+2026-11-09 20:26:18  cell 4/16 started
+2026-11-09 21:09:46  cell 4/16 done in 43.5 min, status ok
+2026-11-09 21:09:46  cell 5/16 started
+2026-11-09 22:30:16  cell 5/16 done in 80.5 min, status ok
+2026-11-09 22:30:16  cell 6/16 started
+2026-11-10 00:52:02  cell 6/16 done in 141.8 min, status ok
+2026-11-10 00:52:02  cell 7/16 started
+2026-11-10 00:52:02  cell 7/16 done in 0.0 min, status ok
+2026-11-10 00:52:02  cell 8/16 started
+2026-11-10 01:08:38  cell 8/16 done in 16.6 min, status error
+2026-11-10 01:08:41  cell error: [31mValueError[39m: cannot reshape array of size 0 into shape (0,newaxis,4)
+2026-11-10 01:08:41  attempt 2 started
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+2026-11-10 01:08:42  cell 1/16 started
+2026-11-10 01:08:47  cell 1/16 done in 0.1 min, status ok
+2026-11-10 01:08:47  cell 2/16 started
+2026-11-10 01:08:47  cell 2/16 done in 0.0 min, status ok
+2026-11-10 01:08:47  cell 3/16 started
+2026-11-10 01:08:51  cell 3/16 done in 0.1 min, status ok
+2026-11-10 01:08:51  cell 4/16 started
+2026-11-10 01:08:52  cell 4/16 done in 0.0 min, status ok
+2026-11-10 01:08:52  cell 5/16 started
+2026-11-10 01:08:56  cell 5/16 done in 0.1 min, status ok
+2026-11-10 01:08:56  cell 6/16 started
+2026-11-10 01:09:12  cell 6/16 done in 0.3 min, status ok
+2026-11-10 01:09:12  cell 7/16 started
+2026-11-10 01:09:13  cell 7/16 done in 0.0 min, status ok
+2026-11-10 01:09:13  cell 8/16 started
+2026-11-10 01:09:16  cell 8/16 done in 0.0 min, status error
+2026-11-10 01:09:19  cell error: [31mValueError[39m: cannot reshape array of size 0 into shape (0,newaxis,4)
+2026-11-10 01:09:19  same failure twice, stopping
+2026-11-10 01:09:19  прогін завершено з кодом 1, чекаю на pull до 60 хв
+[32mActivated conda/uv virtual environment at [36m/venv/main[0m
+2026-11-10 01:14:46  attempt 1 started
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+2026-11-10 01:14:47  cell 1/16 started
+2026-11-10 01:14:52  cell 1/16 done in 0.1 min, status ok
+2026-11-10 01:14:52  cell 2/16 started
+2026-11-10 01:14:52  cell 2/16 done in 0.0 min, status ok
+2026-11-10 01:14:52  cell 3/16 started
+2026-11-10 01:14:54  cell 3/16 done in 0.0 min, status ok
+2026-11-10 01:14:54  cell 4/16 started
+2026-11-10 01:14:55  cell 4/16 done in 0.0 min, status ok
+2026-11-10 01:14:55  cell 5/16 started
+2026-11-10 01:14:59  cell 5/16 done in 0.1 min, status ok
+2026-11-10 01:14:59  cell 6/16 started
+2026-11-10 01:15:15  cell 6/16 done in 0.3 min, status ok
+2026-11-10 01:15:15  cell 7/16 started
+2026-11-10 01:15:16  cell 7/16 done in 0.0 min, status ok
+2026-11-10 01:15:16  cell 8/16 started
+2026-11-10 01:42:53  cell 8/16 done in 27.6 min, status ok
+2026-11-10 01:42:53  cell 9/16 started
+2026-11-10 01:44:48  cell 9/16 done in 1.9 min, status ok
+2026-11-10 01:44:48  cell 10/16 started
+2026-11-10 01:47:56  cell 10/16 done in 3.1 min, status ok
+2026-11-10 01:47:56  cell 11/16 started
+2026-11-10 01:47:56  cell 11/16 done in 0.0 min, status ok
+2026-11-10 01:47:56  cell 12/16 started
+2026-11-10 01:47:56  cell 12/16 done in 0.0 min, status ok
+2026-11-10 01:47:56  cell 13/16 started
+2026-11-10 01:47:59  cell 13/16 done in 0.0 min, status ok
+2026-11-10 01:47:59  cell 14/16 started
+2026-11-10 01:48:01  cell 14/16 done in 0.0 min, status ok
+2026-11-10 01:48:01  cell 15/16 started
+2026-11-10 01:48:03  cell 15/16 done in 0.0 min, status ok
+2026-11-10 01:48:03  cell 16/16 started
+2026-11-10 01:48:03  cell 16/16 done in 0.0 min, status ok
+2026-11-10 01:48:06  notebook finished
+2026-11-10 01:48:06  прогін завершено з кодом 0, чекаю на pull до 60 хв
+2026-11-10 01:56:07  зупиняю інстанс 59946412
+WARNING: You are running a deprecated version of the Vast.ai CLI (vast.py).
+         Please run `pip install vastai` to install the latest version.
+
+stopping instance 59946412.
+[32mActivated conda/uv virtual environment at [36m/venv/main[0m
+2026-11-10 10:08:30  attempt 1 started
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+2026-11-10 10:08:31  cell 1/17 started
+2026-11-10 10:08:33  cell 1/17 done in 0.0 min, status ok
+2026-11-10 10:08:33  cell 2/17 started
+2026-11-10 10:08:33  cell 2/17 done in 0.0 min, status ok
+2026-11-10 10:08:33  cell 3/17 started
+2026-11-10 10:08:34  cell 3/17 done in 0.0 min, status ok
+2026-11-10 10:08:34  cell 4/17 started
+2026-11-10 10:08:34  cell 4/17 done in 0.0 min, status ok
+2026-11-10 10:08:34  cell 5/17 started
+2026-11-10 10:08:35  cell 5/17 done in 0.0 min, status ok
+2026-11-10 10:08:35  cell 6/17 started
+2026-11-10 10:32:34  cell 6/17 done in 24.0 min, status ok
+2026-11-10 10:32:34  cell 7/17 started
+2026-11-10 10:32:34  cell 7/17 done in 0.0 min, status ok
+2026-11-10 10:32:34  cell 8/17 started
+2026-11-10 10:47:22  cell 8/17 done in 14.8 min, status ok
+2026-11-10 10:47:22  cell 9/17 started
+2026-11-10 10:48:06  cell 9/17 done in 0.7 min, status ok
+2026-11-10 10:48:06  cell 10/17 started
+2026-11-10 10:49:15  cell 10/17 done in 1.1 min, status ok
+2026-11-10 10:49:15  cell 11/17 started
+2026-11-10 10:49:32  cell 11/17 done in 0.3 min, status ok
+2026-11-10 10:49:32  cell 12/17 started
+2026-11-10 10:49:32  cell 12/17 done in 0.0 min, status ok
+2026-11-10 10:49:32  cell 13/17 started
+2026-11-10 10:49:33  cell 13/17 done in 0.0 min, status ok
+2026-11-10 10:49:33  cell 14/17 started
+2026-11-10 10:49:34  cell 14/17 done in 0.0 min, status ok
+2026-11-10 10:49:34  cell 15/17 started
+2026-11-10 10:49:34  cell 15/17 done in 0.0 min, status ok
+2026-11-10 10:49:34  cell 16/17 started
+2026-11-10 10:49:35  cell 16/17 done in 0.0 min, status ok
+2026-11-10 10:49:35  cell 17/17 started
+2026-11-10 10:49:35  cell 17/17 done in 0.0 min, status ok
+2026-11-10 10:49:38  notebook finished
+2026-11-10 10:49:38  прогін завершено з кодом 0, чекаю на pull до 60 хв

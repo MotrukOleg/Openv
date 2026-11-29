@@ -1,0 +1,16 @@
+# PASCAL VOC, модель EdgeBoxes, кеш torchvision і кеш пропозицій: кілька ГБ, завантажуються ноутбуком
+data/
+__pycache__/
+
+# Ваги (~1,2 ГБ) лежать у GitHub Release, див. README; release/ — їхні копії з латинськими назвами для завантаження
+results/cloud/store/checkpoints/
+checkpoints/
+release/
+*.part
+
+# Проміжні файли збирання звіту: копії рисунків із results/.../extra, тіло від Quarto, копія ноутбука
+report_build/*.png
+report_build/body.docx
+report_build/lab4.docx
+report_build/lab4_before_captions.docx
+report_build/report.ipynb
