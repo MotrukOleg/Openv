@@ -1,0 +1,8 @@
+2026-11-09 20:24:23  attempt 1 started
+2026-11-09 20:24:24  runner error: ValueError: 0 is not in list
+2026-11-09 20:24:24  attempt 2 started
+2026-11-09 20:24:25  runner error: ValueError: 0 is not in list
+2026-11-09 20:24:25  attempt 3 started
+2026-11-09 20:24:26  runner error: ValueError: 0 is not in list
+2026-11-09 20:24:26  giving up
+2026-11-09 20:24:26  прогін завершено з кодом 1, чекаю на pull до 60 хв
